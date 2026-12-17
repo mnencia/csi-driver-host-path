@@ -219,7 +219,7 @@ spec:
         # the --node-deployment flag (this branch's reschedule fix) is released
         # in an upstream tag.
         - name: hostpath
-          image: ghcr.io/mnencia/hostpathplugin:node-deployment
+          image: ghcr.io/mnencia/hostpathplugin:snapshot-topology-2364c5d2
           args:
             - --drivername=hostpath.csi.k8s.io
             - --v=5
@@ -274,11 +274,12 @@ spec:
           - --health-port=9898
 
         - name: csi-snapshotter
-          image: registry.k8s.io/sig-storage/csi-snapshotter:v8.7.0
+          image: gcr.io/k8s-staging-sig-storage/csi-snapshotter@sha256:f9eca74481aa966807f8f77ea2d816764bf298425e88a8fccf1cf89d87b1c837
           args:
             - -v=5
             - --csi-address=/csi/csi.sock
             - --node-deployment=true
+            - --feature-gates=VolumeSnapshotTopology=true
           env:
             - name: NODE_NAME
               valueFrom:
