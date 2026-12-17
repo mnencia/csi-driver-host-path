@@ -548,6 +548,15 @@ func (hp *hostPath) NodeExpandVolume(ctx context.Context, req *csi.NodeExpandVol
 		return nil, status.Errorf(codes.InvalidArgument, "Volume %s is invalid", volID)
 	}
 
+	// With controller expansion disabled this is the only place that records
+	// the new size.
+	if vol.VolSize < capacity {
+		vol.VolSize = capacity
+		if err := hp.state.UpdateVolume(vol); err != nil {
+			return nil, err
+		}
+	}
+
 	return &csi.NodeExpandVolumeResponse{}, nil
 }
 
